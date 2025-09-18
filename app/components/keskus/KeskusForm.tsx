@@ -1,4 +1,4 @@
-// app/components/keskus/KeskusForm.tsx
+// Файл: app/components/keskus/KeskusForm.tsx (Версия с двумя полями)
 "use client";
 
 import { useState } from "react";
@@ -9,9 +9,9 @@ type Props = {
   onCreated: () => void;
 };
 
-// Убедитесь, что здесь есть 'export default'
 export default function KeskusForm({ kohdeId, onCreated }: Props) {
   const [name, setName] = useState("");
+  const [tunnus, setTunnus] = useState(""); // Состояние для нового поля
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
 
@@ -21,15 +21,16 @@ export default function KeskusForm({ kohdeId, onCreated }: Props) {
       setErr("Nimi vaaditaan");
       return;
     }
-
     setBusy(true);
     setErr("");
-
     try {
-      await createKeskus({ kohde_id: kohdeId, name });
+      // Передаем оба поля в функцию создания
+      await createKeskus({ kohde_id: kohdeId, name, tunnus });
       setName("");
+      setTunnus(""); // Очищаем новое поле после создания
       onCreated();
-    } catch (e: any) {
+    } catch (e: any)
+       {
       setErr(e.message ?? "Virhe");
     } finally {
       setBusy(false);
@@ -37,31 +38,47 @@ export default function KeskusForm({ kohdeId, onCreated }: Props) {
   }
 
   return (
-    <form
-      onSubmit={handleSubmit}
-      className="space-y-3 rounded-xl border bg-white p-4 shadow"
-    >
+    <form onSubmit={handleSubmit} className="rounded-xl border bg-white p-4 shadow">
       <h2 className="text-lg font-semibold">Luo uusi keskus</h2>
-      <div>
-        <label className="block text-sm font-medium text-gray-700">
-          Keskuksen nimi *
-        </label>
-        <input
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          placeholder="Esim. Pääkeskus"
-          required
-          className="mt-1 block w-full rounded-lg border-gray-300 px-3 py-2 focus:border-blue-500 focus:ring-blue-500"
-        />
+      
+      {/* Обертка для полей, чтобы они были в одну строку на больших экранах */}
+      <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div>
+          <label className="block text-sm font-medium text-gray-700">
+            Keskuksen nimi *
+          </label>
+          <input
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="Esim. Pääkeskus"
+            required
+            className="mt-1 block w-full rounded-lg border-gray-300 px-3 py-2"
+          />
+        </div>
+        
+        {/* НОВОЕ ПОЛЕ "TUNNUS" */}
+        <div>
+          <label className="block text-sm font-medium text-gray-700">
+            Tunnus
+          </label>
+          <input
+            value={tunnus}
+            onChange={(e) => setTunnus(e.target.value)}
+            placeholder="Esim. PK"
+            className="mt-1 block w-full rounded-lg border-gray-300 px-3 py-2"
+          />
+        </div>
       </div>
+
+      {err && <p className="mt-2 text-sm text-red-600">{err}</p>}
+      
       <button
         type="submit"
         disabled={busy}
-        className="w-full rounded-lg bg-blue-600 py-2 font-semibold text-white hover:bg-blue-700 disabled:opacity-60"
+        className="mt-4 w-full rounded-lg bg-blue-600 py-2 font-semibold text-white hover:bg-blue-700"
       >
-        {busy ? "Tallennetaan..." : "Luo keskus"}
+        {busy ? "..." : "Luo keskus"}
       </button>
-      {err && <p className="text-sm text-red-600">{err}</p>}
     </form>
   );
 }

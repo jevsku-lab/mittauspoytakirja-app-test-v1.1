@@ -1,10 +1,9 @@
-// Файл: app/dashboard/keskus/[id]/page.tsx (Версия с кнопками в заголовке)
+// Файл: app/dashboard/keskus/[id]/page.tsx (Финальная версия)
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { createBrowserSupabase } from "../../../../lib/supabaseBrowser";
 import { getKeskus, updateKeskusDetails } from "../../../actions/keskus";
 import { listRyhmaByKeskus, deleteRyhma, type Ryhma } from "../../../actions/ryhma";
 import RyhmaForm from "../../../components/ryhma/RyhmaForm";
@@ -15,7 +14,6 @@ type VisualInspectionForm = {
 };
 
 export default function KeskusDetailsPage() {
-  const supabase = createBrowserSupabase();
   const pathname = usePathname();
   const keskusId = useMemo(() => pathname.split("/").pop()!, [pathname]);
 
@@ -24,10 +22,7 @@ export default function KeskusDetailsPage() {
   const [inspectionForm, setInspectionForm] = useState<VisualInspectionForm>({});
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState("");
-  
-  // 1. НОВЫЙ ПЕРЕКЛЮЧАТЕЛЬ ДЛЯ ФОРМЫ ПРОВЕРКИ
   const [showInspection, setShowInspection] = useState(false);
-
   const [ryhmat, setRyhmat] = useState<Ryhma[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -65,7 +60,6 @@ export default function KeskusDetailsPage() {
     try {
       await updateKeskusDetails(keskusId, { visual_inspection: inspectionForm });
       setMsg("Tarkastus tallennettu!");
-      // После сохранения прячем форму
       setShowInspection(false);
     } catch (e: any) {
       setMsg("Virhe: " + (e.message ?? "tuntematon"));
@@ -89,7 +83,6 @@ export default function KeskusDetailsPage() {
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold">Keskus: {keskusName || "..."}</h1>
         <div className="flex items-center gap-4">
-          {/* 2. НОВЫЕ КНОПКИ В ЗАГОЛОВКЕ */}
           <button
             onClick={() => setShowInspection(!showInspection)}
             className="rounded-lg bg-green-600 px-4 py-2 text-sm font-semibold text-white hover:bg-green-700"
@@ -97,7 +90,7 @@ export default function KeskusDetailsPage() {
             {showInspection ? "Piilota tarkastus" : "Tee tarkastus"}
           </button>
           <button
-            onClick={() => alert("PDF-tulostus tulossa pian!")} // Временное действие
+            onClick={() => alert("PDF-tulostus tulossa pian!")}
             className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700"
           >
             Tulosta pöytäkirja
@@ -110,7 +103,6 @@ export default function KeskusDetailsPage() {
         </div>
       </div>
 
-      {/* 3. ФОРМА ПРОВЕРКИ ТЕПЕРЬ УСЛОВНАЯ */}
       {showInspection && (
         <div className="rounded-xl border bg-white p-5 shadow animate-fade-in">
           <h2 className="text-lg font-semibold">1. Aistinvarainen tarkastus</h2>
@@ -139,8 +131,8 @@ export default function KeskusDetailsPage() {
         </div>
       )}
 
-      {/* БЛОК РАБОТЫ С ГРУППАМИ */}
       <RyhmaForm keskusId={keskusId} onCreated={loadRyhmaList} />
+      
       <div className="rounded-xl border bg-white p-4 shadow">
         <h2 className="text-lg font-semibold">Ryhmät / Pöytäkirjat</h2>
         <div className="mt-4">
